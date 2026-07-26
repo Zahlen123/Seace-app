@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle - {{ proceso.codigo }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🏛️ SEACE Consultoría</h1>
+            <ul class="nav-links">
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/procesos">Procesos</a></li>
+                <li><a href="/estadisticas">Estadísticas</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="breadcrumb">
+            <a href="/procesos">← Volver a Procesos</a>
+        </section>
+
+        <section class="detalle-header">
+            <h2>{{ proceso.codigo }}</h2>
+            <span class="badge badge-{{ 'success' if proceso.estado == 'Activos' else 'secondary' }}">
+                {{ proceso.estado }}
+            </span>
+        </section>
+
+        <div class="detalle-grid">
+            <section class="detalle-card">
+                <h3>Información General</h3>
+                <table class="info-table">
+                    <tr>
+                        <th>Entidad:</th>
+                        <td>{{ proceso.entidad }}</td>
+                    </tr>
+                    <tr>
+                        <th>Tipo de Proceso:</th>
+                        <td>{{ proceso.tipo_proceso }}</td>
+                    </tr>
+                    <tr>
+                        <th>Monto Referencial:</th>
+                        <td class="monto">S/. {{ "%.2f"|format(proceso.monto_referencial) }}</td>
+                    </tr>
+                    <tr>
+                        <th>Fecha de Publicación:</th>
+                        <td>{{ proceso.fecha_publicacion }}</td>
+                    </tr>
+                    <tr>
+                        <th>Enlace SEACE:</th>
+                        <td>
+                            {% if proceso.enlace_detalle %}
+                            <a href="{{ proceso.enlace_detalle }}" target="_blank" class="btn btn-sm btn-primary">
+                                Ver en SEACE
+                            </a>
+                            {% else %}
+                            N/A
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </section>
+
+            <section class="detalle-card">
+                <h3>Objeto de Contratación</h3>
+                <p class="objeto-text">{{ proceso.objeto_contratacion }}</p>
+            </section>
+
+            <section class="detalle-card">
+                <h3>Requisitos para Postular</h3>
+                <ul class="requisitos-list">
+                    <li>✓ Registro vigente en RNP (Registro Nacional de Proveedores)</li>
+                    <li>✓ No estar inhabilitado para contratar con el Estado</li>
+                    <li>✓ Contar con experiencia en consultorías similares</li>
+                    <li>✓ Equipo técnico especializado en arquitectura</li>
+                    <li>✓ Presentar propuesta técnica y económica</li>
+                    <li>✓ Cumplir con los requisitos específicos de las bases</li>
+                </ul>
+            </section>
+
+            <section class="detalle-card">
+                <h3>Acciones</h3>
+                <div class="acciones-buttons">
+                    <a href="/proceso/{{ proceso.codigo }}/pdf" class="btn btn-secondary">
+                        📄 Descargar PDF
+                    </a>
+                    <button id="btnPostular" class="btn btn-success" data-codigo="{{ proceso.codigo }}">
+                        {{ '✓ Postulado' if proceso.postulado else '📝 Marcar como Postulado' }}
+                    </button>
+                </div>
+                <div id="notasSection" class="hidden">
+                    <label for="notas">Notas:</label>
+                    <textarea id="notas" rows="3" placeholder="Agrega notas sobre este proceso..."></textarea>
+                    <button id="btnGuardarNotas" class="btn btn-primary btn-sm">Guardar</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>SEACE Consultoría © 2024</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

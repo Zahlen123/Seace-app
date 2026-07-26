@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEACE Consultoría - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🏛️ SEACE Consultoría</h1>
+            <ul class="nav-links">
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/procesos">Procesos</a></li>
+                <li><a href="/estadisticas">Estadísticas</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <h2>Sistema de Búsqueda de Licitaciones en Arquitectura</h2>
+            <p>Encuentra oportunidades de consultoría para expedientes técnicos y servicios de arquitectura</p>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>{{ stats.total }}</h3>
+                <p>Total de Procesos</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ stats.postulados }}</h3>
+                <p>Postulados</p>
+            </div>
+            <div class="stat-card">
+                <h3>S/. {{ "%.2f"|format(stats.monto_total) }}</h3>
+                <p>Monto Total</p>
+            </div>
+            <div class="stat-card">
+                <h3>S/. {{ "%.2f"|format(stats.monto_promedio) }}</h3>
+                <p>Monto Promedio</p>
+            </div>
+        </section>
+
+        <section class="actions">
+            <button id="btnActualizar" class="btn btn-primary">
+                🔄 Actualizar desde SEACE
+            </button>
+            <a href="/procesos" class="btn btn-secondary">
+                📋 Ver Todos los Procesos
+            </a>
+        </section>
+
+        <section class="recent-processes">
+            <h3>Últimos Procesos Encontrados</h3>
+            <div id="loading" class="hidden">Cargando...</div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Entidad</th>
+                        <th>Objeto</th>
+                        <th>Monto</th>
+                        <th>Fecha</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaProcesos">
+                    <tr>
+                        <td colspan="6">No hay procesos registrados. Haz clic en "Actualizar desde SEACE"</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <p>SEACE Consultoría © 2024 - Sistema automatizado de búsqueda de licitaciones</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
