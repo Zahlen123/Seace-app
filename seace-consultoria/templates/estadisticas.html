@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas - SEACE Consultoría</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🏛️ SEACE Consultoría</h1>
+            <ul class="nav-links">
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/procesos">Procesos</a></li>
+                <li><a href="/estadisticas">Estadísticas</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="page-header">
+            <h2>Estadísticas de Procesos</h2>
+        </section>
+
+        <div class="stats-overview">
+            <div class="stat-card large">
+                <h3>{{ stats.total }}</h3>
+                <p>Total de Procesos</p>
+            </div>
+            <div class="stat-card large">
+                <h3>{{ stats.postulados }}</h3>
+                <p>Postulados</p>
+            </div>
+            <div class="stat-card large">
+                <h3>S/. {{ "%.2f"|format(stats.monto_total) }}</h3>
+                <p>Monto Total</p>
+            </div>
+            <div class="stat-card large">
+                <h3>S/. {{ "%.2f"|format(stats.monto_promedio) }}</h3>
+                <p>Promedio por Proceso</p>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <section class="chart-card">
+                <h3>Procesos por Estado</h3>
+                <canvas id="chartEstado"></canvas>
+            </section>
+            <section class="chart-card">
+                <h3>Procesos por Tipo</h3>
+                <canvas id="chartTipo"></canvas>
+            </section>
+        </div>
+
+        <section class="stats-details">
+            <h3>Desglose Detallado</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Métrica</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Total de Procesos</td>
+                        <td>{{ stats.total }}</td>
+                    </tr>
+                    <tr>
+                        <td>Procesos Postulados</td>
+                        <td>{{ stats.postulados }}</td>
+                    </tr>
+                    <tr>
+                        <td>Tasa de Postulación</td>
+                        <td>{{ "%.1f"|format((stats.postulados / stats.total * 100) if stats.total > 0 else 0) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Monto Total Referencial</td>
+                        <td>S/. {{ "%.2f"|format(stats.monto_total) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Monto Promedio por Proceso</td>
+                        <td>S/. {{ "%.2f"|format(stats.monto_promedio) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        <p>SEACE Consultoría © 2024</p>
+    </footer>
+
+    <script>
+        // Datos desde el backend
+        const statsData = {
+            porEstado: {{ stats.por_estado | tojson }},
+            porTipo: {{ stats.por_tipo | tojson }}
+        };
+
+        // Gráfico de Estados
+        new Chart(document.getElementById('chartEstado'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(statsData.porEstado),
+                datasets: [{
+                    data: Object.values(statsData.porEstado),
+                    backgroundColor: ['#3498db', '#2ecc71', '#e74c3c', '#f39c12']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // Gráfico de Tipos
+        new Chart(document.getElementById('chartTipo'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(statsData.porTipo),
+                datasets: [{
+                    label: 'Cantidad de Procesos',
+                    data: Object.values(statsData.porTipo),
+                    backgroundColor: '#3498db'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

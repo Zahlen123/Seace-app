@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procesos - SEACE Consultoría</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🏛️ SEACE Consultoría</h1>
+            <ul class="nav-links">
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/procesos">Procesos</a></li>
+                <li><a href="/estadisticas">Estadísticas</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="page-header">
+            <h2>Lista de Procesos de Licitación</h2>
+            <button id="btnActualizar" class="btn btn-primary">🔄 Actualizar desde SEACE</button>
+        </section>
+
+        <section class="filters">
+            <form method="GET" action="/procesos" class="filter-form">
+                <div class="form-group">
+                    <label for="estado">Estado:</label>
+                    <select name="estado" id="estado">
+                        <option value="">Todos</option>
+                        <option value="Activos" {% if filtros.get('estado') == 'Activos' %}selected{% endif %}>Activos</option>
+                        <option value="Concluidos" {% if filtros.get('estado') == 'Concluidos' %}selected{% endif %}>Concluidos</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tipo">Tipo:</label>
+                    <select name="tipo" id="tipo">
+                        <option value="">Todos</option>
+                        <option value="Servicios" {% if filtros.get('tipo') == 'Servicios' %}selected{% endif %}>Servicios</option>
+                        <option value="Consultoría" {% if filtros.get('tipo') == 'Consultoría' %}selected{% endif %}>Consultoría</option>
+                        <option value="Adjudicación Simplificada" {% if filtros.get('tipo') == 'Adjudicación Simplificada' %}selected{% endif %}>Adjudicación Simplificada</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="monto_min">Monto Mínimo:</label>
+                    <input type="number" name="monto_min" id="monto_min" value="{{ filtros.get('monto_min', '') }}" placeholder="S/.">
+                </div>
+                <div class="form-group">
+                    <label for="monto_max">Monto Máximo:</label>
+                    <input type="number" name="monto_max" id="monto_max" value="{{ filtros.get('monto_max', '') }}" placeholder="S/.">
+                </div>
+                <button type="submit" class="btn btn-secondary">Filtrar</button>
+                <a href="/procesos" class="btn btn-outline">Limpiar</a>
+            </form>
+        </section>
+
+        <section class="actions-bar">
+            <button id="btnGenerarReporte" class="btn btn-success">📄 Generar Reporte PDF</button>
+            <span id="seleccionadosCount">0 seleccionados</span>
+        </section>
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll"></th>
+                    <th>Código</th>
+                    <th>Entidad</th>
+                    <th>Objeto</th>
+                    <th>Tipo</th>
+                    <th>Monto</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for proceso in procesos %}
+                <tr>
+                    <td><input type="checkbox" class="proceso-checkbox" value="{{ proceso.codigo }}"></td>
+                    <td>{{ proceso.codigo }}</td>
+                    <td>{{ proceso.entidad[:50] }}...</td>
+                    <td>{{ proceso.objeto_contratacion[:60] }}...</td>
+                    <td>{{ proceso.tipo_proceso }}</td>
+                    <td>S/. {{ "%.2f"|format(proceso.monto_referencial) }}</td>
+                    <td>{{ proceso.fecha_publicacion }}</td>
+                    <td>
+                        <span class="badge badge-{{ 'success' if proceso.estado == 'Activos' else 'secondary' }}">
+                            {{ proceso.estado }}
+                        </span>
+                    </td>
+                    <td class="actions-cell">
+                        <a href="/proceso/{{ proceso.codigo }}" class="btn btn-sm btn-info">Ver</a>
+                        <a href="/proceso/{{ proceso.codigo }}/pdf" class="btn btn-sm btn-secondary">PDF</a>
+                        <button class="btn btn-sm btn-postular" data-codigo="{{ proceso.codigo }}">
+                            {{ '✓' if proceso.postulado else 'Postular' }}
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9">No se encontraron procesos. Actualiza desde SEACE.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+
+    <footer>
+        <p>SEACE Consultoría © 2024</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
